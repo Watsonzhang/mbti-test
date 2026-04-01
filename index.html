@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MBTI性格测试 - 探索你的性格密码</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root {
+      --primary: #6366F1;
+      --primary-light: #818CF8;
+      --secondary: #8B5CF6;
+      --accent: #F59E0B;
+      --bg: #FAFBFC;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --shadow: 0 4px 24px rgba(99, 102, 241, 0.08);
+      --shadow-hover: 0 8px 32px rgba(99, 102, 241, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.03) 0%, transparent 50%);
+    }
+
+    #app {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 48px 40px;
+      transition: all 0.3s ease;
+    }
+
+    .fade-enter-active,
+    .fade-leave-active {
+      transition: all 0.4s ease;
+    }
+    .fade-enter-from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .fade-leave-to {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    /* Start Page */
+    .start-page {
+      text-align: center;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 32px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    .title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 40px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .feature {
+      text-align: center;
+      padding: 16px 8px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .feature-text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      padding: 16px 48px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Question Page */
+    .question-page {
+      position: relative;
+    }
+
+    .progress-section {
+      margin-bottom: 32px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-text strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .question-category {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1.7;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      padding: 18px 24px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .option:hover {
+      border-color: var(--primary-light);
+      transform: scale(1.01);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.1);
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .option.selected .option-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .option-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+      gap: 16px;
+    }
+
+    .btn-nav {
+      flex: 1;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .btn-prev {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      color: white;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Result Page */
+    .result-page {
+      text-align: center;
+    }
+
+    .result-header {
+      margin-bottom: 40px;
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .result-type {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: 4px;
+    }
+
+    .result-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .result-desc-short {
+      font-size: 1rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .dimension-section {
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .dimensions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dimension {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dim-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dim-bar-container {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .dim-bar-fill {
+      position: absolute;
+      height: 100%;
+      border-radius: 4px;
+      transition: all 0.6s ease;
+    }
+
+    .dim-bar-fill.left {
+      right: 50%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    }
+
+    .dim-bar-fill.right {
+      left: 50%;
+      background: linear-gradient(90deg, var(--accent), #FBBF24);
+    }
+
+    .dim-value {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .traits-section {
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .traits-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .trait-tag {
+      padding: 8px 16px;
+      background: var(--bg);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .career-section {
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .career-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .career-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg);
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    .career-icon {
+      font-size: 20px;
+    }
+
+    .career-name {
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .btn-restart {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 500;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-restart:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 60px 0;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 32px 24px;
+        border-radius: 20px;
+      }
+      
+      .title {
+        font-size: 1.8rem;
+      }
+      
+      .features {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      
+      .feature {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        padding: 12px 16px;
+      }
+      
+      .feature-icon {
+        margin-bottom: 0;
+      }
+      
+      .result-type {
+        font-size: 3rem;
+      }
+      
+      .option {
+        padding: 14px 16px;
+      }
+      
+      .option-text {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <transition name="fade" mode="out-in">
+      <!-- Start Page -->
+      <div v-if="page === 'start'" class="card start-page" key="start">
+        <div class="logo">🧠</div>
+        <h1 class="title">MBTI性格测试</h1>
+        <p class="subtitle">
+          通过30道专业题目，深入探索你的性格特征，<br>
+          发现属于你的独特人格类型与职业方向。
+        </p>
+        <div class="features">
+          <div class="feature">
+            <span class="feature-icon">📋</span>
+            <span class="feature-text">30道精选题目</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">⏱️</span>
+            <span class="feature-text">约5分钟完成</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">🎯</span>
+            <span class="feature-text">16种人格分析</span>
+          </div>
+        </div>
+        <button class="btn-primary" @click="startTest">开始测试</button>
+      </div>
+
+      <!-- Question Page -->
+      <div v-else-if="page === 'question'" class="card question-page" key="question">
+        <div class="progress-section">
+          <div class="progress-info">
+            <span class="progress-text">题目 <strong>{{ currentQuestion + 1 }}</strong> / {{ questions.length }}</span>
+            <span class="progress-text">{{ Math.round(progress) }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" :style="{ width: progress + '%' }"></div>
+          </div>
+        </div>
+
+        <div class="question-category">{{ questions[currentQuestion].category }}</div>
+        <div class="question-text">{{ questions[currentQuestion].text }}</div>
+
+        <div class="options">
+          <div 
+            v-for="(option, index) in questions[currentQuestion].options" 
+            :key="index"
+            class="option"
+            :class="{ selected: answers[currentQuestion] === index }"
+            @click="selectAnswer(index)"
+          >
+            <span class="option-letter">{{ String.fromCharCode(65 + index) }}</span>
+            <span class="option-text">{{ option.text }}</span>
+          </div>
+        </div>
+
+        <div class="nav-buttons">
+          <button 
+            class="btn-nav btn-prev" 
+            @click="prevQuestion"
+            :disabled="currentQuestion === 0"
+          >
+            上一题
+          </button>
+          <button 
+            class="btn-nav btn-next" 
+            @click="nextQuestion"
+            :disabled="answers[currentQuestion] === undefined"
+          >
+            {{ currentQuestion === questions.length - 1 ? '查看结果' : '下一题' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading Page -->
+      <div v-else-if="page === 'loading'" class="card loading" key="loading">
+        <div class="spinner"></div>
+        <p class="loading-text">正在分析你的性格特征...</p>
+      </div>
+
+      <!-- Result Page -->
+      <div v-else-if="page === 'result'" class="card result-page" key="result">
+        <div class="result-header">
+          <p class="result-label">你的MBTI人格类型</p>
+          <h1 class="result-type">{{ mbtiResult.type }}</h1>
+          <p class="result-name">{{ mbtiResult.name }}</p>
+          <p class="result-desc-short">{{ mbtiResult.motto }}</p>
+        </div>
+
+        <div class="dimension-section">
+          <h3 class="section-title">四维倾向分析</h3>
+          <div class="dimensions">
+            <div v-for="dim in mbtiResult.dimensions" :key="dim.name" class="dimension">
+              <span class="dim-label">{{ dim.left }}</span>
+              <div class="dim-bar-container">
+                <div class="dim-bar-fill left" :style="{ width: dim.leftScore + '%' }"></div>
+                <div class="dim-bar-fill right" :style="{ width: dim.rightScore + '%' }"></div>
+              </div>
+              <span class="dim-label">{{ dim.right }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="traits-section">
+          <h3 class="section-title">性格特点</h3>
+          <div class="traits-grid">
+            <span v-for="trait in mbtiResult.traits" :key="trait" class="trait-tag">{{ trait }}</span>
+          </div>
+        </div>
+
+        <div class="career-section">
+          <h3 class="section-title">职业推荐</h3>
+          <div class="career-list">
+            <div v-for="career in mbtiResult.careers" :key="career.name" class="career-item">
+              <span class="career-icon">{{ career.icon }}</span>
+              <span class="career-name">{{ career.name }}</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-restart" @click="restartTest">重新测试</button>
+      </div>
+    </transition>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    const questions = [
+      {
+        category: "能量来源",
+        text: "在繁忙的一天结束后，你通常更喜欢：",
+        options: [
+          { text: "和朋友聚会，从社交中获得能量", dimension: "E" },
+          { text: "与一两个亲密好友深聊", dimension: "E" },
+          { text: "独自安静地休息，阅读或思考", dimension: "I" },
+          { text: "享受独处时间，做自己喜欢的事", dimension: "I" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "周末你更倾向于：",
+        options: [
+          { text: "参加各种社交活动或聚会", dimension: "E" },
+          { text: "和几个好友一起出去吃饭逛街", dimension: "E" },
+          { text: "在家看书、看电影或学习新技能", dimension: "I" },
+          { text: "去人少的户外散步，享受宁静", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "当你学习一项新技能时，你更喜欢：",
+        options: [
+          { text: "看视频教程，边看边操作", dimension: "S" },
+          { text: "阅读详细的文字说明和步骤", dimension: "S" },
+          { text: "先了解背后的原理和逻辑", dimension: "N" },
+          { text: "尝试各种可能性，探索创新方法", dimension: "N" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "在阅读一本小说时，你更关注：",
+        options: [
+          { text: "具体的故事情节和人物行为", dimension: "S" },
+          { text: "故事发生的背景和细节描写", dimension: "S" },
+          { text: "故事背后的隐喻和深层含义", dimension: "N" },
+          { text: "想象如果自己处在那种情况会怎样", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "做决定时，你更依赖：",
+        options: [
+          { text: "自己的感受和价值观", dimension: "F" },
+          { text: "对他人的影响和考虑", dimension: "F" },
+          { text: "事实、数据和逻辑分析", dimension: "T" },
+          { text: "利弊权衡和客观标准", dimension: "T" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "当朋友向你倾诉烦恼时，你通常会：",
+        options: [
+          { text: "先安慰他们的情绪，表达理解", dimension: "F" },
+          { text: "共情的同时给出实际建议", dimension: "F" },
+          { text: "分析问题原因，提供解决方案", dimension: "T" },
+          { text: "指出问题所在，帮助理性看待", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "你更喜欢的生活方式是：",
+        options: [
+          { text: "有计划、有组织，按部就班", dimension: "J" },
+          { text: "提前规划，但也能灵活调整", dimension: "J" },
+          { text: "随性而为，保持开放和弹性", dimension: "P" },
+          { text: "随机应变，享受未知带来的惊喜", dimension: "P" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "出门旅行时，你通常会：",
+        options: [
+          { text: "提前订好所有行程和酒店", dimension: "J" },
+          { text: "规划大致路线，细节临场决定", dimension: "J" },
+          { text: "只定第一晚住宿，之后随缘", dimension: "P" },
+          { text: "不做计划，随心所欲地探索", dimension: "P" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "在团队讨论中，你更倾向于：",
+        options: [
+          { text: "积极发言，主动分享想法", dimension: "E" },
+          { text: "在合适的时机发表意见", dimension: "E" },
+          { text: "认真倾听，在心里分析思考", dimension: "I" },
+          { text: "先想清楚再表达，通常发言较少", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "当你听到一个新概念时，你的第一反应是：",
+        options: [
+          { text: "想知道它具体怎么操作", dimension: "S" },
+          { text: "想看实际案例和具体例子", dimension: "S" },
+          { text: "想了解它与其他概念的联系", dimension: "N" },
+          { text: "思考它可能带来的可能性", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "选择工作时，你最看重的是：",
+        options: [
+          { text: "工作带来的成就感和价值感", dimension: "F" },
+          { text: "能否帮助他人，对社会有贡献", dimension: "F" },
+          { text: "薪酬待遇和职业发展前景", dimension: "T" },
+          { text: "个人成长和能力提升空间", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "你的房间/办公桌通常是怎样的：",
+        options: [
+          { text: "整洁有序，所有物品都有固定位置", dimension: "J" },
+          { text: "大致整洁，偶尔有些小乱", dimension: "J" },
+          { text: "有点乱，但自己知道东西在哪", dimension: "P" },
+          { text: "随性自然，不刻意整理", dimension: "P" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "参加社交活动时，你通常会：",
+        options: [
+          { text: "主动认识新朋友，拓展圈子", dimension: "E" },
+          { text: "和认识的人聊天，享受氛围", dimension: "E" },
+          { text: "在角落安静观察，享受独处感", dimension: "I" },
+          { text: "早退，回家充电休息", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "看天气预报，你更关注：",
+        options: [
+          { text: "温度、降水概率等具体数据", dimension: "S" },
+          { text: "今天适不适合安排户外活动", dimension: "S" },
+          { text: "会不会有异常天气现象", dimension: "N" },
+          { text: "对未来几天天气趋势的预测", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "当你发现朋友犯了错，你会：",
+        options: [
+          { text: "温和地指出，照顾对方感受", dimension: "F" },
+          { text: "委婉提醒，但会先安慰对方", dimension: "F" },
+          { text: "直接指出问题，帮助改进", dimension: "T" },
+          { text: "客观分析，给出建设性意见", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "面对 deadline（截止日期）时，你通常是：",
+        options: [
+          { text: "提前完成，从容不迫", dimension: "J" },
+          { text: "按时完成，不早不晚", dimension: "J" },
+          { text: "前期准备充分，最后加速完成", dimension: "P" },
+          { text: "经常在最后一刻完成", dimension: "P" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "长时间独处后，你通常会：",
+        options: [
+          { text: "主动约朋友见面或参加活动", dimension: "E" },
+          { text: "发消息问候朋友，但不出门", dimension: "E" },
+          { text: "继续享受独处，做自己的事", dimension: "I" },
+          { text: "在社交媒体上与他人互动", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "阅读新闻时，你更感兴趣的是：",
+        options: [
+          { text: "具体的新闻事件和事实", dimension: "S" },
+          { text: "事件对普通人的实际影响", dimension: "S" },
+          { text: "事件的深层原因和背景", dimension: "N" },
+          { text: "事件可能带来的长远影响", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "买一件贵重物品时，你会：",
+        options: [
+          { text: "考虑是否符合自己的价值观", dimension: "F" },
+          { text: "考虑是否能让家人朋友开心", dimension: "F" },
+          { text: "对比性能价格，追求性价比", dimension: "T" },
+          { text: "评估长期投资回报率", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "你更喜欢哪种工作环境：",
+        options: [
+          { text: "结构清晰、流程规范的环境", dimension: "J" },
+          { text: "有明确目标但能自主安排", dimension: "J" },
+          { text: "自由开放、充满可能性的", dimension: "P" },
+          { text: "轻松随意、没有太多限制的", dimension: "P" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "在工作中遇到问题时，你会：",
+        options: [
+          { text: "和同事讨论，集思广益", dimension: "E" },
+          { text: "向有经验的人请教", dimension: "E" },
+          { text: "独立思考，自己想办法解决", dimension: "I" },
+          { text: "先查资料，然后自己分析", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "学习新知识时，你更喜欢：",
+        options: [
+          { text: "循序渐进，从基础开始扎实学", dimension: "S" },
+          { text: "结合实际操作，边做边学", dimension: "S" },
+          { text: "先建立整体框架，再深入细节", dimension: "N" },
+          { text: "从自己感兴趣的点切入", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "当你在团队中意见与多数人不同时，你会：",
+        options: [
+          { text: "尊重他人，保留自己的意见", dimension: "F" },
+          { text: "为了团队和谐做出妥协", dimension: "F" },
+          { text: "坚持己见，用逻辑说服他人", dimension: "T" },
+          { text: "表达自己的观点，让事实说话", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "你更倾向于：",
+        options: [
+          { text: "按日程表生活，有条不紊", dimension: "J" },
+          { text: "有大致计划，灵活执行", dimension: "J" },
+          { text: "不喜欢被计划束缚", dimension: "P" },
+          { text: "随时调整，享受当下", dimension: "P" }
+        ]
+      },
+      {
+        category: "能量来源",
+        text: "周末早上醒来，你的第一反应是：",
+        options: [
+          { text: "终于可以出去社交娱乐了", dimension: "E" },
+          { text: "约朋友一起吃早午餐", dimension: "E" },
+          { text: "终于可以安静地做自己的事了", dimension: "I" },
+          { text: "睡个懒觉，享受难得的休息", dimension: "I" }
+        ]
+      },
+      {
+        category: "信息获取",
+        text: "当你听到一个抽象的概念时，你会：",
+        options: [
+          { text: "想找具体的例子来理解", dimension: "S" },
+          { text: "想了解它能解决什么问题", dimension: "S" },
+          { text: "思考它与其他概念的联系", dimension: "N" },
+          { text: "想象它未来的发展趋势", dimension: "N" }
+        ]
+      },
+      {
+        category: "决策方式",
+        text: "如果你是一家公司的领导，面对员工失误你会：",
+        options: [
+          { text: "理解员工的难处，给予支持", dimension: "F" },
+          { text: "先肯定员工平时的表现", dimension: "F" },
+          { text: "指出问题，要求改进", dimension: "T" },
+          { text: "建立制度，避免再次发生", dimension: "T" }
+        ]
+      },
+      {
+        category: "生活态度",
+        text: "你更享受哪种状态：",
+        options: [
+          { text: "一切尽在掌握的感觉", dimension: "J" },
+          { text: "有目标但不过度紧绷", dimension: "J" },
+          { text: "充满未知和可能性的状态", dimension: "P" },
+          { text: "轻松自在、随心所欲", dimension: "P" }
+        ]
+      },
+      {
+        category: "综合测试",
+        text: "回想一下你的日常行为模式，你发现自己更经常：",
+        options: [
+          { text: "从外部世界获取能量，关注具体细节", dimension: "ES" },
+          { text: "从内心世界获取能量，关注抽象联系", dimension: "IN" },
+          { text: "用逻辑和客观标准做决定", dimension: "T" },
+          { text: "用个人价值观和情感做决定", dimension: "F" }
+        ]
+      },
+      {
+        category: "综合测试",
+        text: "综合来看，你认为自己是什么样的人：",
+        options: [
+          { text: "开朗外向，务实实际，注重当下", dimension: "ES" },
+          { text: "沉静内敛，富有想象，注重未来", dimension: "IN" },
+          { text: "理性冷静，追求效率，善于分析", dimension: "T" },
+          { text: "温暖体贴，重视关系，善于沟通", dimension: "F" }
+        ]
+      }
+    ]
+
+    const mbtiTypes = {
+      'INTJ': {
+        name: '建筑师',
+        motto: '想象力丰富，思想独立',
+        traits: ['战略思维', '独立自主', '追求完美', '逻辑清晰', '高标准', '有主见'],
+        careers: [
+          { name: '战略咨询顾问', icon: '📊' },
+          { name: '软件架构师', icon: '💻' },
+          { name: '投资银行家', icon: '💹' },
+          { name: '法律顾问', icon: '⚖️' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 25, rightScore: 75 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 20, rightScore: 80 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 80, rightScore: 20 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 75, rightScore: 25 }
+        ]
+      },
+      'INTP': {
+        name: '逻辑学家',
+        motto: '思想深邃，逻辑至上',
+        traits: ['好奇心强', '逻辑缜密', '创新思维', '独立思考', '分析能力', '求知欲'],
+        careers: [
+          { name: '数据科学家', icon: '🔬' },
+          { name: '哲学家/学者', icon: '📚' },
+          { name: '软件工程师', icon: '💻' },
+          { name: '金融分析师', icon: '📈' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 20, rightScore: 80 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 25, rightScore: 75 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 85, rightScore: 15 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 30, rightScore: 70 }
+        ]
+      },
+      'ENTJ': {
+        name: '指挥官',
+        motto: '领导力强，决策果断',
+        traits: ['自信果断', '领导能力强', '战略眼光', '高效率', '善于激励', '目标导向'],
+        careers: [
+          { name: '企业高管', icon: '🏢' },
+          { name: '律师', icon: '⚖️' },
+          { name: '创业者', icon: '🚀' },
+          { name: '管理咨询', icon: '📋' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 85, rightScore: 15 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 30, rightScore: 70 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 80, rightScore: 20 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 80, rightScore: 20 }
+        ]
+      },
+      'ENTP': {
+        name: '辩论家',
+        motto: '机智聪明，创意无限',
+        traits: ['思维敏捷', '善于辩论', '创新精神', '多才多艺', '适应力强', '好奇心旺盛'],
+        careers: [
+          { name: '创业投资人', icon: '💰' },
+          { name: '律师', icon: '⚖️' },
+          { name: '营销策划', icon: '📣' },
+          { name: '产品经理', icon: '📱' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 80, rightScore: 20 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 25, rightScore: 75 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 60, rightScore: 40 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 35, rightScore: 65 }
+        ]
+      },
+      'INFJ': {
+        name: '提倡者',
+        motto: '理想主义，富有同理心',
+        traits: ['洞察力强', '富有理想', '道德感高', '善于倾听', '创造力强', '有原则'],
+        careers: [
+          { name: '心理咨询师', icon: '💭' },
+          { name: '作家/诗人', icon: '✍️' },
+          { name: '人力资源专家', icon: '👥' },
+          { name: '社会工作者', icon: '🤝' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 20, rightScore: 80 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 20, rightScore: 80 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 15, rightScore: 85 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 70, rightScore: 30 }
+        ]
+      },
+      'INFP': {
+        name: '调停者',
+        motto: '文雅善良，追求意义',
+        traits: ['理想主义', '善解人意', '忠诚度高', '创造力强', '适应力强', '价值观驱动'],
+        careers: [
+          { name: '作家/编辑', icon: '📝' },
+          { name: '美术设计师', icon: '🎨' },
+          { name: '心理咨询师', icon: '💭' },
+          { name: '翻译/语言学家', icon: '🌍' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 15, rightScore: 85 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 20, rightScore: 80 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 15, rightScore: 85 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 25, rightScore: 75 }
+        ]
+      },
+      'ENFJ': {
+        name: '主人公',
+        motto: '魅力四射，引领他人',
+        traits: ['富有魅力', '善于激励', '同理心强', '沟通力佳', '理想主义', '责任感强'],
+        careers: [
+          { name: '培训师/讲师', icon: '🎓' },
+          { name: '人力资源经理', icon: '👔' },
+          { name: '外交官', icon: '🤝' },
+          { name: '市场营销总监', icon: '📢' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 85, rightScore: 15 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 25, rightScore: 75 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 15, rightScore: 85 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 70, rightScore: 30 }
+        ]
+      },
+      'ENFP': {
+        name: '竞选者',
+        motto: '热情洋溢，创意无限',
+        traits: ['热情活泼', '想象力丰富', '善于沟通', '适应力强', '积极乐观', '多才多艺'],
+        careers: [
+          { name: '记者/主持人', icon: '🎤' },
+          { name: '广告创意', icon: '💡' },
+          { name: '活动策划', icon: '🎉' },
+          { name: '心理咨询师', icon: '💭' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 80, rightScore: 20 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 20, rightScore: 80 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 20, rightScore: 80 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 25, rightScore: 75 }
+        ]
+      },
+      'ISTJ': {
+        name: '物流师',
+        motto: '务实可靠，责任心强',
+        traits: ['务实踏实', '有责任感', '诚实可靠', '注重细节', '有条理', '传统观念'],
+        careers: [
+          { name: '审计师', icon: '📋' },
+          { name: '会计', icon: '💰' },
+          { name: '军官/警务', icon: '🛡️' },
+          { name: '行政管理人员', icon: '🏛️' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 20, rightScore: 80 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 80, rightScore: 20 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 80, rightScore: 20 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 85, rightScore: 15 }
+        ]
+      },
+      'ISFJ': {
+        name: '守卫者',
+        motto: '温暖守护，默默奉献',
+        traits: ['忠诚可靠', '有责任感', '温柔体贴', '注重细节', '务实助人', '善于记忆'],
+        careers: [
+          { name: '护士/医疗', icon: '🏥' },
+          { name: '人力资源专员', icon: '👔' },
+          { name: '图书管理员', icon: '📚' },
+          { name: '幼教老师', icon: '👶' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 15, rightScore: 85 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 80, rightScore: 20 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 15, rightScore: 85 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 80, rightScore: 20 }
+        ]
+      },
+      'ESTJ': {
+        name: '总经理',
+        motto: '高效执行，注重传统',
+        traits: ['高效务实', '组织能力强', '决策果断', '有责任心', '传统观念', '命令明确'],
+        careers: [
+          { name: '企业管理者', icon: '🏢' },
+          { name: '军官', icon: '🎖️' },
+          { name: '法官', icon: '⚖️' },
+          { name: '保险经纪人', icon: '🛡️' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 75, rightScore: 25 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 80, rightScore: 20 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 80, rightScore: 20 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 85, rightScore: 15 }
+        ]
+      },
+      'ESFJ': {
+        name: '执政官',
+        motto: '热心助人，善于社交',
+        traits: ['热情友好', '乐于助人', '善于社交', '有责任感', '注重传统', '善于协调'],
+        careers: [
+          { name: '销售经理', icon: '🤝' },
+          { name: '教师', icon: '📖' },
+          { name: '人力资源', icon: '👔' },
+          { name: '客户服务', icon: '💬' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 80, rightScore: 20 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 75, rightScore: 25 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 20, rightScore: 80 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 75, rightScore: 25 }
+        ]
+      },
+      'ISTP': {
+        name: '鉴赏家',
+        motto: '理性冷静，动手能力强',
+        traits: ['理性分析', '动手能力强', '好奇心强', '适应力强', '善于发现', '实际务实'],
+        careers: [
+          { name: '工程师', icon: '🔧' },
+          { name: '飞行员', icon: '✈️' },
+          { name: '机械师', icon: '⚙️' },
+          { name: '法医/鉴证', icon: '🔍' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 20, rightScore: 80 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 75, rightScore: 25 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 75, rightScore: 25 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 25, rightScore: 75 }
+        ]
+      },
+      'ISFP': {
+        name: '探险家',
+        motto: '浪漫自由，艺术家气质',
+        traits: ['艺术气质', '温柔敏感', '适应力强', '好奇心强', '观察力强', '谦逊温和'],
+        careers: [
+          { name: '设计师', icon: '🎨' },
+          { name: '摄影师', icon: '📷' },
+          { name: '厨师', icon: '👨‍🍳' },
+          { name: '兽医', icon: '🐾' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 15, rightScore: 85 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 70, rightScore: 30 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 20, rightScore: 80 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 20, rightScore: 80 }
+        ]
+      },
+      'ESTP': {
+        name: '企业家',
+        motto: '活力充沛，行动导向',
+        traits: ['精力充沛', '行动力强', '善于交际', '灵活应变', '务实实际', '善于谈判'],
+        careers: [
+          { name: '企业家', icon: '💼' },
+          { name: '销售代表', icon: '📊' },
+          { name: '房地产经纪人', icon: '🏠' },
+          { name: '旅游从业者', icon: '🌍' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 80, rightScore: 20 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 75, rightScore: 25 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 70, rightScore: 30 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 25, rightScore: 75 }
+        ]
+      },
+      'ESFP': {
+        name: '表演者',
+        motto: '热情奔放，魅力四射',
+        traits: ['活泼开朗', '善于表演', '社交达人', '热情友好', '活在当下', '富有感染力'],
+        careers: [
+          { name: '演员/艺人', icon: '🎭' },
+          { name: '主持人', icon: '🎤' },
+          { name: '活动策划', icon: '🎉' },
+          { name: '公关专员', icon: '📣' }
+        ],
+        dimensions: [
+          { name: 'EI', left: 'E', right: 'I', leftScore: 85, rightScore: 15 },
+          { name: 'SN', left: 'S', right: 'N', leftScore: 70, rightScore: 30 },
+          { name: 'TF', left: 'T', right: 'F', leftScore: 20, rightScore: 80 },
+          { name: 'JP', left: 'J', right: 'P', leftScore: 20, rightScore: 80 }
+        ]
+      }
+    }
+
+    createApp({
+      setup() {
+        const page = ref('start')
+        const currentQuestion = ref(0)
+        const answers = ref([])
+        const mbtiResult = ref(null)
+
+        const progress = computed(() => {
+          return (currentQuestion.value / questions.length) * 100
+        })
+
+        const startTest = () => {
+          page.value = 'question'
+        }
+
+        const selectAnswer = (index) => {
+          answers.value[currentQuestion.value] = index
+        }
+
+        const prevQuestion = () => {
+          if (currentQuestion.value > 0) {
+            currentQuestion.value--
+          }
+        }
+
+        const nextQuestion = () => {
+          if (currentQuestion.value < questions.length - 1) {
+            currentQuestion.value++
+          } else {
+            calculateResult()
+          }
+        }
+
+        const calculateResult = () => {
+          page.value = 'loading'
+          
+          setTimeout(() => {
+            const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 }
+            
+            answers.value.forEach((answerIndex, questionIndex) => {
+              const option = questions[questionIndex].options[answerIndex]
+              const dimension = option.dimension
+              
+              if (dimension === 'ES' || dimension === 'EN') {
+                scores.E += 2
+              } else if (dimension === 'IS' || dimension === 'IN') {
+                scores.I += 2
+              } else if (dimension === 'T' || dimension === 'F') {
+                scores[dimension] += 2
+              } else if (dimension === 'J' || dimension === 'P') {
+                scores[dimension] += 2
+              } else {
+                scores[dimension]++
+              }
+            })
+
+            const type = 
+              (scores.E >= scores.I ? 'E' : 'I') +
+              (scores.S >= scores.N ? 'S' : 'N') +
+              (scores.T >= scores.F ? 'T' : 'F') +
+              (scores.J >= scores.P ? 'J' : 'P')
+
+            mbtiResult.value = mbtiTypes[type] || mbtiTypes['INTJ']
+            mbtiResult.value.type = type
+            
+            const total = answers.value.length
+            const eiScore = scores.E + scores.I
+            const snScore = scores.S + scores.N
+            const tfScore = scores.T + scores.F
+            const jpScore = scores.J + scores.P
+
+            mbtiResult.value.dimensions = [
+              { 
+                name: 'EI', left: 'E', right: 'I', 
+                leftScore: Math.round((scores.E / eiScore) * 100), 
+                rightScore: Math.round((scores.I / eiScore) * 100) 
+              },
+              { 
+                name: 'SN', left: 'S', right: 'N', 
+                leftScore: Math.round((scores.S / snScore) * 100), 
+                rightScore: Math.round((scores.N / snScore) * 100) 
+              },
+              { 
+                name: 'TF', left: 'T', right: 'F', 
+                leftScore: Math.round((scores.T / tfScore) * 100), 
+                rightScore: Math.round((scores.F / tfScore) * 100) 
+              },
+              { 
+                name: 'JP', left: 'J', right: 'P', 
+                leftScore: Math.round((scores.J / jpScore) * 100), 
+                rightScore: Math.round((scores.P / jpScore) * 100) 
+              }
+            ]
+
+            page.value = 'result'
+          }, 1500)
+        }
+
+        const restartTest = () => {
+          page.value = 'start'
+          currentQuestion.value = 0
+          answers.value = []
+          mbtiResult.value = null
+        }
+
+        return {
+          page,
+          questions,
+          currentQuestion,
+          answers,
+          progress,
+          mbtiResult,
+          startTest,
+          selectAnswer,
+          prevQuestion,
+          nextQuestion,
+          restartTest
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
